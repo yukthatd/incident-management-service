@@ -13,9 +13,10 @@ public class TicketController {
         this.repo = repo;
     }
 
-    @GetMapping
-    public List<Ticket> getAll() {
-        return repo.findAll();
+    @GetMapping("/{id}")
+    public Ticket getOne(@PathVariable Integer id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new TicketNotFoundException(id));
     }
 
     @PostMapping
@@ -28,13 +29,16 @@ public class TicketController {
     @PutMapping("/{id}/status")
     public Ticket updateStatus(@PathVariable Integer id, @RequestParam String status) {
         Ticket ticket = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ticket not found"));
+                .orElseThrow(() -> new TicketNotFoundException(id));
         ticket.setStatus(status);
         return repo.save(ticket);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id) {
+        if (!repo.existsById(id)) {
+            throw new TicketNotFoundException(id);
+        }
         repo.deleteById(id);
     }
 }
