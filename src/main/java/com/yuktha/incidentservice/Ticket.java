@@ -1,4 +1,7 @@
+
 package com.yuktha.incidentservice;
+
+import jakarta.validation.constraints.*;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -10,10 +13,20 @@ public class Ticket {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    
+    @NotBlank(message = "Title is required")
     private String title;
+    
+    @NotBlank(message = "Description is required")
     private String description;
+    
+    @NotNull(message = "Severity is required")
+    @Min(value = 1, message = "Severity must be between 1 and 4")
+    @Max(value = 4, message = "Severity must be between 1 and 4")
     private Integer severity;
     private String status;
+    
+    @NotNull(message = "createdBy is required")
     private Integer createdBy;
     private Integer assignedTo;
     private LocalDateTime createdAt;
