@@ -9,8 +9,10 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "tickets")
 public class Ticket {
-
-    @Id
+ 
+	
+    
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     
@@ -30,6 +32,69 @@ public class Ticket {
     private Integer createdBy;
     private Integer assignedTo;
     private LocalDateTime createdAt;
+    private String type;
+    private Integer clientId;
+    private Integer productAreaId;
+    private Integer currentTeamId;
+    private String fault;
+    private String rootCause;
+    private Boolean rcaShared = false;
+    private LocalDateTime updatedAt;
+    private LocalDateTime resolvedAt;
+	public String getType() {
+		return type;
+	}
+	public void setType(String type) {
+		this.type = type;
+	}
+	public Integer getClientId() {
+		return clientId;
+	}
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+	public Integer getProductAreaId() {
+		return productAreaId;
+	}
+	public void setProductAreaId(Integer productAreaId) {
+		this.productAreaId = productAreaId;
+	}
+	public Integer getCurrentTeamId() {
+		return currentTeamId;
+	}
+	public void setCurrentTeamId(Integer currentTeamId) {
+		this.currentTeamId = currentTeamId;
+	}
+	public String getFault() {
+		return fault;
+	}
+	public void setFault(String fault) {
+		this.fault = fault;
+	}
+	public String getRootCause() {
+		return rootCause;
+	}
+	public void setRootCause(String rootCause) {
+		this.rootCause = rootCause;
+	}
+	public Boolean getRcaShared() {
+		return rcaShared;
+	}
+	public void setRcaShared(Boolean rcaShared) {
+		this.rcaShared = rcaShared;
+	}
+	public LocalDateTime getUpdatedAt() {
+		return updatedAt;
+	}
+	public void setUpdatedAt(LocalDateTime updatedAt) {
+		this.updatedAt = updatedAt;
+	}
+	public LocalDateTime getResolvedAt() {
+		return resolvedAt;
+	}
+	public void setResolvedAt(LocalDateTime resolvedAt) {
+		this.resolvedAt = resolvedAt;
+	}
 	public Integer getId() {
 		return id;
 	}

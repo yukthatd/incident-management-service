@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 public class TicketController {
 
     private static final Set<String> VALID_STATUSES =
-            Set.of("OPEN", "IN_PROGRESS", "IN_DISCUSSION", "CLOSED", "REOPENED");
+            Set.of("OPEN", "IN_PROGRESS", "IN_DISCUSSION","RESOLVED", "CLOSED", "REOPENED");
 
     private final TicketRepository repo;
 
@@ -33,6 +33,7 @@ public class TicketController {
     public Ticket create(@Valid @RequestBody Ticket ticket) {
         ticket.setStatus("OPEN");
         ticket.setCreatedAt(java.time.LocalDateTime.now());
+        ticket.setUpdatedAt(java.time.LocalDateTime.now());
         return repo.save(ticket);
     }
 
@@ -44,6 +45,10 @@ public class TicketController {
         Ticket ticket = repo.findById(id)
                 .orElseThrow(() -> new TicketNotFoundException(id));
         ticket.setStatus(status);
+        ticket.setUpdatedAt(java.time.LocalDateTime.now());
+        if (status.equals("RESOLVED")) {
+            ticket.setResolvedAt(java.time.LocalDateTime.now());
+        }
         return repo.save(ticket);
     }
 
