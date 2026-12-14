@@ -1,62 +1,63 @@
 package com.yuktha.incidentservice;
 
 import java.util.List;
-import java.util.Set;
+
+
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+
+
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/tickets")
 public class TicketController {
 
-    private static final Set<String> VALID_STATUSES =
-            Set.of("OPEN", "IN_PROGRESS", "IN_DISCUSSION","RESOLVED", "CLOSED", "REOPENED");
+    
 
-    private final TicketRepository repo;
+    private final TicketService service;
 
-    public TicketController(TicketRepository repo) {
-        this.repo = repo;
+    public TicketController(TicketService service) {
+        this.service = service;
     }
 
     @GetMapping
-    public List<Ticket> getAll() {
-        return repo.findAll();
+    public List<TicketResponse> getAll(@RequestParam(required = false) String status,
+                                       @RequestParam(required = false) Integer severity,
+                                       @RequestParam(required = false) Integer clientId,
+                                       @RequestParam(required = false) Integer productAreaId,
+                                       @RequestParam(required = false) Integer teamId,
+                                       @RequestParam(defaultValue = "0") int page,
+                                       @RequestParam(defaultValue = "20") int size,
+                                       @AuthenticationPrincipal AuthUser user) {
+        return service.search(status, severity, clientId, productAreaId, teamId, page, size, user);
     }
 
     @GetMapping("/{id}")
-    public Ticket getOne(@PathVariable Integer id) {
-        return repo.findById(id)
-                .orElseThrow(() -> new TicketNotFoundException(id));
+    public TicketResponse getOne(@PathVariable Integer id, @AuthenticationPrincipal AuthUser user) {
+        return service.getById(id, user);
     }
 
     @PostMapping
-    public Ticket create(@Valid @RequestBody Ticket ticket) {
-        ticket.setStatus("OPEN");
-        ticket.setCreatedAt(java.time.LocalDateTime.now());
-        ticket.setUpdatedAt(java.time.LocalDateTime.now());
-        return repo.save(ticket);
+    public TicketResponse create(@Valid @RequestBody CreateTicketRequest request,
+                                 @AuthenticationPrincipal AuthUser user) {
+        return service.create(request, user);
     }
 
     @PutMapping("/{id}/status")
-    public Ticket updateStatus(@PathVariable Integer id, @RequestParam String status) {
-        if (!VALID_STATUSES.contains(status)) {
-            throw new IllegalArgumentException("Status must be one of " + VALID_STATUSES);
-        }
-        Ticket ticket = repo.findById(id)
-                .orElseThrow(() -> new TicketNotFoundException(id));
-        ticket.setStatus(status);
-        ticket.setUpdatedAt(java.time.LocalDateTime.now());
-        if (status.equals("RESOLVED")) {
-            ticket.setResolvedAt(java.time.LocalDateTime.now());
-        }
-        return repo.save(ticket);
+    public TicketResponse updateStatus(@PathVariable Integer id, @RequestParam String status) {
+        return service.updateStatus(id, status);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id) {
-        if (!repo.existsById(id)) {
-            throw new TicketNotFoundException(id);
-        }
-        repo.deleteById(id);
-    }
-}
+        service.delete(id);
+    }}

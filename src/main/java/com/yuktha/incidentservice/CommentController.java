@@ -1,45 +1,37 @@
 package com.yuktha.incidentservice;
 
-import jakarta.validation.Valid;
-import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/tickets/{ticketId}/comments")
 public class CommentController {
 
-    private final CommentRepository commentRepo;
-    private final TicketRepository ticketRepo;
-    private final UserRepository userRepo;
+    private final CommentService service;
 
-    public CommentController(CommentRepository commentRepo,
-                             TicketRepository ticketRepo,
-                             UserRepository userRepo) {
-        this.commentRepo = commentRepo;
-        this.ticketRepo = ticketRepo;
-        this.userRepo = userRepo;
+    public CommentController(CommentService service) {
+        this.service = service;
     }
 
     @GetMapping
-    public List<Comment> getComments(@PathVariable Integer ticketId) {
-        if (!ticketRepo.existsById(ticketId)) {
-            throw new TicketNotFoundException(ticketId);
-        }
-        return commentRepo.findByTicketIdOrderByCreatedAtAsc(ticketId);
+    public List<CommentResponse> getComments(@PathVariable Integer ticketId,
+                                             @AuthenticationPrincipal AuthUser user) {
+        return service.getComments(ticketId, user);
     }
 
     @PostMapping
-    public Comment addComment(@PathVariable Integer ticketId,
-                              @Valid @RequestBody Comment comment) {
-        if (!ticketRepo.existsById(ticketId)) {
-            throw new TicketNotFoundException(ticketId);
-        }
-        if (!userRepo.existsById(comment.getUserId())) {
-            throw new IllegalArgumentException("User not found with id " + comment.getUserId());
-        }
-        comment.setTicketId(ticketId);
-        comment.setCreatedAt(LocalDateTime.now());
-        return commentRepo.save(comment);
+    public CommentResponse addComment(@PathVariable Integer ticketId,
+                                      @Valid @RequestBody CommentRequest request,
+                                      @AuthenticationPrincipal AuthUser user) {
+        return service.addComment(ticketId, request, user);
     }
 }
