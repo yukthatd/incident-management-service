@@ -15,9 +15,11 @@ public class TicketService {
             Set.of("OPEN", "IN_PROGRESS", "IN_DISCUSSION", "RESOLVED", "CLOSED", "REOPENED");
 
     private final TicketRepository repo;
+    private final UserRepository userRepo;
 
-    public TicketService(TicketRepository repo) {
+    public TicketService(TicketRepository repo, UserRepository userRepo) {
         this.repo = repo;
+        this.userRepo = userRepo;
     }
 
     public TicketResponse getById(Integer id, AuthUser user) {
@@ -78,6 +80,18 @@ public class TicketService {
             throw new TicketNotFoundException(id);
         }
         repo.deleteById(id);
+    }
+    public TicketResponse assign(Integer id, Integer userId) {
+        Ticket ticket = repo.findById(id)
+                .orElseThrow(() -> new TicketNotFoundException(id));
+        User assignee = userRepo.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with id " + userId));
+        if (!"EMPLOYEE".equals(assignee.getRole())) {
+            throw new IllegalArgumentException("Tickets can only be assigned to employees");
+        }
+        ticket.setAssignedTo(userId);
+        ticket.setUpdatedAt(LocalDateTime.now());
+        return TicketResponse.from(repo.save(ticket));
     }
 
     private boolean isClient(AuthUser user) {

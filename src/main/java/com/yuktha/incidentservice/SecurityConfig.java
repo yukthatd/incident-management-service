@@ -55,6 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/dashboard/**").hasRole("EMPLOYEE")
                 .requestMatchers(HttpMethod.PUT, "/tickets/*/status").hasRole("EMPLOYEE")
+                .requestMatchers(HttpMethod.PUT, "/tickets/*/assign").hasRole("EMPLOYEE")
                 .requestMatchers(HttpMethod.DELETE, "/tickets/**").hasRole("EMPLOYEE")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(

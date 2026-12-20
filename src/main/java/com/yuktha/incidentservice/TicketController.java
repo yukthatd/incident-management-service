@@ -56,6 +56,11 @@ public class TicketController {
     public TicketResponse updateStatus(@PathVariable Integer id, @RequestParam String status) {
         return service.updateStatus(id, status);
     }
+    
+    @PutMapping("/{id}/assign")
+    public TicketResponse assign(@PathVariable Integer id, @RequestParam Integer userId) {
+        return service.assign(id, userId);
+    }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id) {

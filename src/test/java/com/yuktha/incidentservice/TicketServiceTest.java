@@ -23,7 +23,7 @@ class TicketServiceTest {
     @BeforeEach
     void setUp() {
         repo = mock(TicketRepository.class);
-        service = new TicketService(repo);
+        service = new TicketService(repo, mock(UserRepository.class));
     }
 
     private Ticket ticketOwnedBy(Integer ownerId) {
